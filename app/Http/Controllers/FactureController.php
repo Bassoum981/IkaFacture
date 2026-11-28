@@ -2,217 +2,118 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatutFacture;
+use App\Http\Requests\StoreFactureRequest;
 use App\Models\Facture;
 use App\Models\User;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\Facturation\CreationFacture;
+use App\Services\Facturation\RenduPdfFacture;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\ValidationException;
-use JsonException;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
 class FactureController extends Controller
 {
-    public function create()
+    public function __construct(
+        private readonly RenduPdfFacture $rendu,
+    ) {}
+
+    public function create(Request $request): View
     {
-        return view('factures.create');
-    }
+        /** @var User|null $user */
+        $user = $request->user();
+        $modele = null;
 
-    public function store(Request $request)
-    {
-        try {
-            $clientData = json_decode($request->input('client', ''), true, 512, JSON_THROW_ON_ERROR);
-            $itemsData = json_decode($request->input('items', ''), true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            throw ValidationException::withMessages([
-                'client' => 'Les données du client sont invalides.',
-                'items' => 'Les lignes de facture sont invalides.',
-            ]);
+        if ($user && $request->filled('depuis')) {
+            $modele = $user->factures()->with('lignes')->find($request->integer('depuis'));
         }
 
-        if (! is_array($clientData) || ! is_array($itemsData)) {
-            throw ValidationException::withMessages([
-                'client' => 'Les données du client sont invalides.',
-                'items' => 'Les lignes de facture sont invalides.',
-            ]);
-        }
-
-        $tauxTva = $request->input('tauxTva', 0);
-        $remise = $request->input('remise', 0);
-
-        // On fusionne les données décodées pour que la validation Laravel les lise correctement
-        $request->merge([
-            'client_nom' => $clientData['nom'] ?? null,
-            'client_adresse' => $clientData['adresse'] ?? null,
-            'items' => $itemsData,
-            'tauxTva' => $tauxTva,
-            'remise' => $remise,
-        ]);
-
-        // 2. Validation des données (incluant les nouveaux champs flexibles)
-        $request->validate([
-            'client_nom' => 'required|string|max:255',
-            'client_adresse' => 'nullable|string',
-            'tauxTva' => 'required|numeric|min:0',
-            'remise' => 'nullable|numeric|min:0',
-            'date_echeance' => 'nullable|date',
-            'conditions_reglement' => 'nullable|string|max:255',
-            'notes' => 'nullable|string',
-            'items' => 'required|array|min:1',
-            'items.*.description' => 'required|string',
-            'items.*.quantite' => 'required|integer|min:1',
-            'items.*.prix_unitaire' => 'required|numeric|min:0',
-        ]);
-
-        // 3. Gestion optionnelle du logo
-        $logoPath = null;
-        if ($request->hasFile('logo')) {
-            $logoPath = $request->file('logo')->store('logos', 'public');
-        }
-
-        $sousTotal = 0;
-        foreach ($itemsData as $item) {
-            $sousTotal += ($item['quantite'] * $item['prix_unitaire']);
-        }
-
-        $baseCalcul = max(0, $sousTotal - $remise);
-        $montantTva = ($baseCalcul * $tauxTva) / 100;
-        $totalTtc = $baseCalcul + $montantTva;
-
-        $facture = DB::transaction(function () use ($request, $clientData, $itemsData, $tauxTva, $remise, $sousTotal, $montantTva, $totalTtc, $logoPath) {
-            $facture = Facture::create([
-                'user_id' => auth()->id(),
-                'numero_facture' => $this->nextInvoiceNumber(),
-                'date_emission' => now(),
-                'date_echeance' => $request->input('date_echeance'),
-                'conditions_reglement' => $request->input('conditions_reglement', 'Paiement comptant'),
-                'client_nom' => $clientData['nom'],
-                'client_adresse' => $clientData['adresse'] ?? null,
-                'taux_tva' => $tauxTva,
-                'total_ht' => $sousTotal,
-                'remise' => $remise,
-                'montant_tva' => $montantTva,
-                'total_ttc' => $totalTtc,
-                'notes' => $request->input('notes'),
-                'logo_path' => $logoPath,
-                'statut' => 'generee',
-            ]);
-
-            foreach ($itemsData as $item) {
-                $facture->lignes()->create([
-                    'description' => $item['description'],
-                    'quantite' => $item['quantite'],
-                    'prix_unitaire' => $item['prix_unitaire'],
-                    'prix_total' => $item['quantite'] * $item['prix_unitaire'],
-                ]);
-            }
-
-            return $facture;
-        });
-
-        session()->put('last_facture_id', $facture->id);
-
-        $pdf = Pdf::loadView('factures.pdf', [
-            'facture' => $facture,
-            'logoData' => $this->logoData($facture),
-        ]);
-
-        return $pdf->download("facture-{$facture->numero_facture}.pdf");
-    }
-
-    public function registerAfterFacture(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8',
-        ]);
-
-        $user = DB::transaction(function () use ($request) {
-            $user = User::create([
-                'name' => $request->name,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-            ]);
-
-            if ($factureId = session('last_facture_id')) {
-                Facture::whereKey($factureId)
-                    ->whereNull('user_id')
-                    ->update(['user_id' => $user->id]);
-            }
-
-            return $user;
-        });
-
-        auth()->login($user);
-        session()->forget('last_facture_id');
-
-        return response()->json([
-            'success' => true,
-            'redirect' => route('account.dashboard'),
+        return view('factures.create', [
+            'initial' => $this->etatInitialEditeur($user, $modele),
+            'duplication' => $modele?->numero_facture,
         ]);
     }
 
-    public function download(Request $request, Facture $facture): Response
+    public function store(StoreFactureRequest $request, CreationFacture $creation): Response
     {
-        abort_unless($facture->user_id === $request->user()->id, 404);
+        $facture = $creation->creer($request->validated(), $request->user()?->id, $request->logo());
 
-        $facture->load('lignes');
-        $pdf = Pdf::loadView('factures.pdf', [
-            'facture' => $facture,
-            'logoData' => $this->logoData($facture),
-        ]);
-
-        return $pdf->download("facture-{$facture->numero_facture}.pdf");
-    }
-
-    private function logoData(Facture $facture): ?string
-    {
-        if (! $facture->logo_path || ! Storage::disk('public')->exists($facture->logo_path)) {
-            return null;
+        // Une facture créée sans compte pourra être rattachée à l'inscription.
+        if (! $request->user()) {
+            $request->session()->put('last_facture_id', $facture->id);
         }
 
-        $logoFullPath = Storage::disk('public')->path($facture->logo_path);
-        $logoMimeType = mime_content_type($logoFullPath);
-
-        return 'data:'.$logoMimeType.';base64,'.base64_encode(file_get_contents($logoFullPath));
+        return $this->rendu->telecharger($facture);
     }
 
-    private function nextInvoiceNumber(): string
+    public function download(Facture $facture): Response
     {
-        $year = (int) now()->format('Y');
+        Gate::authorize('view', $facture);
 
-        DB::table('invoice_sequences')->insertOrIgnore([
-            'year' => $year,
-            'current_number' => 0,
-            'created_at' => now(),
-            'updated_at' => now(),
+        return $this->rendu->telecharger($facture);
+    }
+
+    public function updateStatut(Request $request, Facture $facture): RedirectResponse
+    {
+        Gate::authorize('update', $facture);
+
+        $validated = $request->validate([
+            'statut' => ['required', Rule::in([StatutFacture::Generee->value, StatutFacture::Payee->value])],
         ]);
 
-        $sequence = DB::table('invoice_sequences')
-            ->where('year', $year)
-            ->lockForUpdate()
-            ->first();
+        $statut = StatutFacture::from($validated['statut']);
 
-        $highestExistingNumber = Facture::query()
-            ->where('numero_facture', 'like', "FAC-{$year}-%")
-            ->pluck('numero_facture')
-            ->map(static function (string $number): int {
-                return (int) substr($number, -4);
-            })
-            ->max() ?? 0;
+        $facture->update([
+            'statut' => $statut,
+            'date_paiement' => $statut->estPayee() ? today() : null,
+        ]);
 
-        $nextNumber = max((int) $sequence->current_number, $highestExistingNumber) + 1;
+        return back()->with('status', $statut->estPayee()
+            ? "Facture {$facture->numero_facture} marquée comme payée."
+            : "Facture {$facture->numero_facture} remise en attente.");
+    }
 
-        DB::table('invoice_sequences')
-            ->where('year', $year)
-            ->update([
-                'current_number' => $nextNumber,
-                'updated_at' => now(),
-            ]);
+    /**
+     * État de départ de l'éditeur Alpine : émetteur repris de la dernière facture du compte,
+     * et contenu complet en cas de duplication.
+     *
+     * @return array<string, mixed>
+     */
+    private function etatInitialEditeur(?User $user, ?Facture $modele): array
+    {
+        $source = $modele ?? $user?->factures()->latest('id')->first();
 
-        return sprintf('FAC-%d-%04d', $year, $nextNumber);
+        $etat = [
+            'emetteur' => [
+                'nom' => $source?->emetteur_nom ?? '',
+                'adresse' => $source?->emetteur_adresse ?? '',
+                'contact' => $source?->emetteur_contact ?? '',
+                'identifiant' => $source?->emetteur_identifiant ?? '',
+            ],
+        ];
+
+        if ($modele === null) {
+            return $etat;
+        }
+
+        return $etat + [
+            'client' => [
+                'nom' => $modele->client_nom,
+                'email' => $modele->client_email ?? '',
+                'adresse' => $modele->client_adresse ?? '',
+            ],
+            'tauxTva' => $modele->taux_tva,
+            'remise' => $modele->remise,
+            'conditionsReglement' => $modele->conditions_reglement,
+            'notes' => $modele->notes ?? '',
+            'items' => $modele->lignes->map(fn ($ligne): array => [
+                'description' => $ligne->description,
+                'quantite' => $ligne->quantite,
+                'prix_unitaire' => $ligne->prix_unitaire,
+            ])->values()->all(),
+        ];
     }
 }

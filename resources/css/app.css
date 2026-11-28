@@ -1,9 +1,179 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* Le thème sombre suit le système, avec un choix manuel mémorisé (classe .dark sur <html>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Jetons sémantiques : base neutre, un seul accent (terracotta) pour l'action et l'identité,
+ * et trois couleurs de statut porteuses de sens (payée, en attente, en retard / erreur).
+ * Les documents (aperçu A4, PDF) restent volontairement en noir et blanc.
+ */
+:root {
+    color-scheme: light;
+    --canvas: #f7f7f6;
+    --surface: #ffffff;
+    --surface-muted: #f0f0ef;
+    --line: #e4e4e2;
+    --line-strong: #c9c9c6;
+    --fg: #111110;
+    --fg-muted: #6b6b68;
+    --fg-subtle: #9a9a96;
+    --inverse: #ffffff;
+    --danger: #b42318;
+    --danger-soft: #fdf0ef;
+    --accent: #c2461d;
+    --accent-hover: #a63b17;
+    --accent-fg: #ffffff;
+    --accent-soft: #fbeee8;
+    --success: #1d7a46;
+    --success-soft: #eaf6ef;
+    --warning: #a35f00;
+    --warning-soft: #fdf4e3;
+}
+
+.dark {
+    color-scheme: dark;
+    --canvas: #0b0b0b;
+    --surface: #131313;
+    --surface-muted: #1b1b1b;
+    --line: #262626;
+    --line-strong: #3b3b3b;
+    --fg: #f2f2f0;
+    --fg-muted: #a1a19d;
+    --fg-subtle: #6f6f6b;
+    --inverse: #0b0b0b;
+    --danger: #f97066;
+    --danger-soft: #2a1513;
+    --accent: #ef8a5f;
+    --accent-hover: #f4a37f;
+    --accent-fg: #1a0c06;
+    --accent-soft: #2a1811;
+    --success: #5fd08f;
+    --success-soft: #12261a;
+    --warning: #f2b552;
+    --warning-soft: #2a2010;
+}
+
+@theme inline {
+    --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-fg: var(--fg);
+    --color-fg-muted: var(--fg-muted);
+    --color-fg-subtle: var(--fg-subtle);
+    --color-inverse: var(--inverse);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+    --color-accent: var(--accent);
+    --color-accent-hover: var(--accent-hover);
+    --color-accent-fg: var(--accent-fg);
+    --color-accent-soft: var(--accent-soft);
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+}
+
+@layer base {
+    html {
+        @apply bg-canvas text-fg antialiased;
+        font-feature-settings: 'ss01', 'cv11';
+    }
+
+    body {
+        @apply min-h-screen font-sans text-[15px] leading-relaxed;
+    }
+
+    ::selection {
+        @apply bg-accent text-accent-fg;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-accent;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .display {
+        @apply font-serif font-normal tracking-tight;
+    }
+
+    .num {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-primary {
+        @apply bg-accent text-accent-fg hover:bg-accent-hover;
+    }
+
+    .btn-secondary {
+        @apply border border-line-strong bg-surface text-fg hover:border-fg/60;
+    }
+
+    .btn-ghost {
+        @apply text-fg-muted hover:bg-surface-muted hover:text-fg;
+    }
+
+    .btn-sm {
+        @apply px-2.5 py-1.5 text-[13px];
+    }
+
+    .label {
+        @apply mb-1.5 block text-[13px] font-medium text-fg-muted;
+    }
+
+    .input {
+        @apply block w-full rounded-md border border-line bg-surface px-3 py-2 text-[15px] text-fg placeholder:text-fg-subtle transition-colors duration-150 hover:border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/15 focus:outline-none;
+    }
+
+    .input[aria-invalid='true'] {
+        @apply border-danger;
+    }
+
+    .field-error {
+        @apply mt-1.5 text-[13px] text-danger;
+    }
+
+    .card {
+        @apply rounded-lg border border-line bg-surface;
+    }
+
+    .link {
+        @apply underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-line px-2 py-0.5 text-xs font-medium text-fg-muted;
+    }
+
+    .badge-success {
+        @apply border-transparent bg-success-soft text-success;
+    }
+
+    .badge-warning {
+        @apply border-transparent bg-warning-soft text-warning;
+    }
+
+    .badge-danger {
+        @apply border-transparent bg-danger-soft text-danger;
+    }
 }

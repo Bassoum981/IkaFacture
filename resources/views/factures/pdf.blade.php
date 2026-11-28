@@ -1,123 +1,162 @@
+@php
+    /** @var \App\Models\Facture $facture */
+    $fcfa = static fn (int|float|null $montant): string => number_format((float) $montant, 0, ',', "\u{00A0}");
+    $quantite = static fn (float $q): string => rtrim(rtrim(number_format($q, 2, ',', "\u{00A0}"), '0'), ',');
+@endphp
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <title>Facture {{ $facture->numero_facture }}</title>
     <style>
-        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; font-size: 14px; line-height: 1.5; margin: 0; padding: 20px; }
-        .header { width: 100%; margin-bottom: 40px; }
-        .header table { width: 100%; border-collapse: collapse; }
-        .invoice-title { font-size: 24px; font-weight: bold; color: #1e293b; }
-        .invoice-details { font-size: 12px; color: #64748b; margin-top: 5px; }
-        .logo { max-height: 65px; max-width: 180px; margin-bottom: 8px; }
-        .client-info { text-align: right; }
-        .client-name { font-weight: bold; font-size: 16px; color: #1e293b; }
-        .client-address { font-size: 12px; color: #64748b; white-space: pre-line; }
+        @page { margin: 48px 52px 72px; }
+        * { box-sizing: border-box; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.5px; line-height: 1.5; color: #3a3a38; margin: 0; }
+        table { border-collapse: collapse; width: 100%; }
+        td, th { vertical-align: top; padding: 0; }
+        .strong { color: #111110; font-weight: bold; }
+        .muted { color: #8a8a86; }
+        .right { text-align: right; }
+        .pre { white-space: pre-line; }
 
-        table.items { width: 100%; border-collapse: collapse; margin-top: 30px; margin-bottom: 40px; }
-        table.items th { background-color: #f1f5f9; color: #475569; font-size: 11px; text-transform: uppercase; text-align: left; padding: 10px; border-bottom: 1px solid #cbd5e1; }
-        table.items td { padding: 12px 10px; border-bottom: 1px solid #e2e8f0; font-size: 13px; color: #334155; }
-        table.items th.text-right, table.items td.text-right { text-align: right; }
-        table.items th.text-center, table.items td.text-center { text-align: center; }
+        .logo { max-height: 52px; max-width: 170px; margin-bottom: 10px; }
+        .titre { font-size: 22px; font-weight: bold; color: #111110; letter-spacing: -0.3px; line-height: 1; }
+        .meta td { padding: 1px 0; }
+        .meta .muted { padding-right: 12px; }
 
-        .totals { width: 100%; margin-top: 20px; }
-        .totals table { width: 250px; margin-left: auto; border-collapse: collapse; }
-        .totals td { padding: 6px 10px; font-size: 13px; }
-        .totals .label { color: #64748b; text-align: left; }
-        .totals .value { font-weight: bold; text-align: right; color: #1e293b; }
-        .totals .total-ttc { border-top: 2px solid #0f172a; font-size: 15px; color: #0f172a; }
+        .destinataire { margin-top: 34px; padding-top: 12px; border-top: 0.75px solid #d9d9d6; }
+        .petit-titre { font-size: 8.5px; color: #8a8a86; margin-bottom: 3px; }
 
-        .footer { position: fixed; bottom: 30px; left: 0; right: 0; text-align: center; font-size: 11px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 10px; }
-        .meta { margin-top: 20px; font-size: 12px; color: #475569; }
-        .notes { margin-top: 25px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #475569; white-space: pre-line; }
+        .lignes { margin-top: 28px; }
+        .lignes th { font-weight: normal; color: #6b6b68; text-align: left; padding: 0 0 6px; border-bottom: 1px solid #111110; }
+        .lignes td { padding: 7px 0; border-bottom: 0.5px solid #e4e4e2; }
+        .lignes th.right { text-align: right; }
+        .lignes .col-qte { width: 9%; }
+        .lignes .col-pu { width: 19%; }
+        .lignes .col-montant { width: 20%; }
+        .lignes td.designation { padding-right: 12px; color: #111110; }
+
+        .totaux { width: 46%; margin-left: 54%; margin-top: 14px; }
+        .totaux td { padding: 3px 0; }
+        .totaux .total td { padding-top: 7px; border-top: 1px solid #111110; font-size: 11.5px; font-weight: bold; color: #111110; }
+
+        .lettres { margin-top: 18px; font-style: italic; color: #6b6b68; }
+        .paye { margin-top: 18px; display: inline-block; padding: 3px 8px; border: 1px solid #111110; color: #111110; font-size: 8.5px; font-weight: bold; letter-spacing: 0.5px; }
+
+        .conditions { margin-top: 26px; padding-top: 10px; border-top: 0.75px solid #d9d9d6; }
+        .conditions p { margin: 0 0 4px; }
+
+        .pied { position: fixed; bottom: -44px; left: 0; right: 0; font-size: 7.5px; color: #a3a39f; }
     </style>
 </head>
 <body>
 
-<!-- En-tête -->
-<div class="header">
-    <table>
-        <tr>
-            <td>
-                @if($logoData)
-                    <img src="{{ $logoData }}" alt="Logo" class="logo">
-                @endif
-                <div class="invoice-title">FACTURE</div>
-                <div class="invoice-details">N° {{ $facture->numero_facture }}</div>
-                <div class="invoice-details">Date : {{ \Carbon\Carbon::parse($facture->date_emission)->format('d/m/Y') }}</div>
+<table>
+    <tr>
+        <td style="width: 55%;">
+            @if($logoData)
+                <img src="{{ $logoData }}" alt="" class="logo"><br>
+            @endif
+            @if($facture->emetteur_nom)
+                <div class="strong">{{ $facture->emetteur_nom }}</div>
+            @endif
+            @if($facture->emetteur_adresse)
+                <div class="muted pre">{{ $facture->emetteur_adresse }}</div>
+            @endif
+            @if($facture->emetteur_contact)
+                <div class="muted">{{ $facture->emetteur_contact }}</div>
+            @endif
+            @if($facture->emetteur_identifiant)
+                <div class="muted">{{ $facture->emetteur_identifiant }}</div>
+            @endif
+        </td>
+        <td class="right">
+            <div class="titre">Facture</div>
+            <table class="meta" style="width: auto; margin: 10px 0 0 auto;">
+                <tr><td class="muted">Numéro</td><td class="right strong">{{ $facture->numero_facture }}</td></tr>
+                <tr><td class="muted">Date d’émission</td><td class="right">{{ $facture->date_emission?->format('d/m/Y') }}</td></tr>
                 @if($facture->date_echeance)
-                    <div class="invoice-details">Échéance : {{ \Carbon\Carbon::parse($facture->date_echeance)->format('d/m/Y') }}</div>
+                    <tr><td class="muted">Échéance</td><td class="right">{{ $facture->date_echeance->format('d/m/Y') }}</td></tr>
                 @endif
-            </td>
-            <td class="client-info">
-                <div class="client-name">{{ $facture->client_nom }}</div>
-                <div class="client-address">{{ $facture->client_adresse }}</div>
-            </td>
-        </tr>
-    </table>
+            </table>
+        </td>
+    </tr>
+</table>
+
+<div class="destinataire">
+    <div class="petit-titre">Facturé à</div>
+    <div class="strong">{{ $facture->client_nom }}</div>
+    @if($facture->client_adresse)
+        <div class="muted pre">{{ $facture->client_adresse }}</div>
+    @endif
+    @if($facture->client_email)
+        <div class="muted">{{ $facture->client_email }}</div>
+    @endif
 </div>
 
-<!-- Tableau des prestations -->
-<table class="items">
+<table class="lignes">
     <thead>
     <tr>
-        <th>Description</th>
-        <th class="text-center">Qté</th>
-        <th class="text-right">Prix Unitaire</th>
-        <th class="text-right">Total</th>
+        <th>Désignation</th>
+        <th class="col-qte right">Qté</th>
+        <th class="col-pu right">Prix unitaire</th>
+        <th class="col-montant right">Montant</th>
     </tr>
     </thead>
     <tbody>
     @foreach($facture->lignes as $ligne)
         <tr>
-            <td>{{ $ligne->description }}</td>
-            <td class="text-center">{{ $ligne->quantite }}</td>
-            <td class="text-right">{{ number_format($ligne->prix_unitaire, 0, ',', ' ') }} FCFA</td>
-            <td class="text-right" style="font-weight: 600;">{{ number_format($ligne->prix_total, 0, ',', ' ') }} FCFA</td>
+            <td class="designation">{{ $ligne->description }}</td>
+            <td class="right">{{ $quantite((float) $ligne->quantite) }}</td>
+            <td class="right">{{ $fcfa($ligne->prix_unitaire) }}</td>
+            <td class="right strong" style="font-weight: normal;">{{ $fcfa($ligne->prix_total) }}</td>
         </tr>
     @endforeach
     </tbody>
 </table>
 
-<!-- Totaux -->
-<div class="totals">
-    <table>
+<table class="totaux">
+    <tr>
+        <td class="muted">Sous-total HT</td>
+        <td class="right">{{ $fcfa($facture->total_ht) }} FCFA</td>
+    </tr>
+    @if($facture->remise > 0)
         <tr>
-            <td class="label">Sous-total HT :</td>
-            <td class="value">{{ number_format($facture->total_ht, 0, ',', ' ') }} FCFA</td>
+            <td class="muted">Remise</td>
+            <td class="right">−&nbsp;{{ $fcfa($facture->remise) }} FCFA</td>
         </tr>
-        @if($facture->remise > 0)
-            <tr>
-                <td class="label">Remise :</td>
-                <td class="value">- {{ number_format($facture->remise, 0, ',', ' ') }} FCFA</td>
-            </tr>
-            <tr>
-                <td class="label">Base HT après remise :</td>
-                <td class="value">{{ number_format(max(0, $facture->total_ht - $facture->remise), 0, ',', ' ') }} FCFA</td>
-            </tr>
-        @endif
         <tr>
-            <td class="label">TVA ({{ $facture->taux_tva }}%) :</td>
-            <td class="value">{{ number_format($facture->montant_tva, 0, ',', ' ') }} FCFA</td>
+            <td class="muted">Base HT après remise</td>
+            <td class="right">{{ $fcfa($facture->baseHt()) }} FCFA</td>
         </tr>
-        <tr class="total-ttc">
-            <td class="label" style="color: #0f172a; font-weight: bold;">Total TTC :</td>
-            <td class="value">{{ number_format($facture->total_ttc, 0, ',', ' ') }} FCFA</td>
-        </tr>
-    </table>
+    @endif
+    <tr>
+        <td class="muted">TVA {{ rtrim(rtrim(number_format((float) $facture->taux_tva, 2, ',', ''), '0'), ',') }}&nbsp;%</td>
+        <td class="right">{{ $fcfa($facture->montant_tva) }} FCFA</td>
+    </tr>
+    <tr class="total">
+        <td>Total TTC</td>
+        <td class="right">{{ $fcfa($facture->total_ttc) }} FCFA</td>
+    </tr>
+</table>
+
+<div class="lettres">
+    Arrêtée la présente facture à la somme de : {{ mb_strtolower(mb_substr($montantEnLettres, 0, 1)).mb_substr($montantEnLettres, 1) }}.
 </div>
 
-<div class="meta">
-    <strong>Conditions de règlement :</strong> {{ $facture->conditions_reglement }}
-</div>
-
-@if($facture->notes)
-    <div class="notes"><strong>Notes :</strong> {{ $facture->notes }}</div>
+@if($facture->statut?->estPayee())
+    <div class="paye">PAYÉE{{ $facture->date_paiement ? ' LE '.$facture->date_paiement->format('d/m/Y') : '' }}</div>
 @endif
 
-<!-- Pied de page -->
-<div class="footer">
-    Généré par Ikafacture — Créé par Ibrahim Bassoum · ibassoum.dev
+<div class="conditions">
+    <p><span class="strong">Conditions de règlement :</span> {{ $facture->conditions_reglement ?: 'Paiement comptant' }}</p>
+    @if($facture->notes)
+        <p class="pre"><span class="strong">Notes :</span> {{ $facture->notes }}</p>
+    @endif
+</div>
+
+<div class="pied">
+    {{ $facture->numero_facture }} · Document généré avec IkaFacture
 </div>
 
 </body>

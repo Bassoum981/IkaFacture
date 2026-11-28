@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Facture;
+use App\Services\Facturation\RenduPdfFacture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\View;
 use Tests\TestCase;
@@ -21,7 +22,7 @@ class FactureFlowTest extends TestCase
         ]);
 
         $response = $this->withSession(['last_facture_id' => $facture->id])
-            ->postJson(route('factures.register'), [
+            ->postJson(route('register.store'), [
                 'name' => 'Compte test',
                 'email' => 'compte@example.test',
                 'password' => 'password123',
@@ -67,15 +68,13 @@ class FactureFlowTest extends TestCase
             'prix_total' => 100000,
         ]);
 
-        $html = View::make('factures.pdf', [
-            'facture' => $facture->load('lignes'),
-            'logoData' => null,
-        ])->render();
+        $html = View::make('factures.pdf', app(RenduPdfFacture::class)->donneesVue($facture->load('lignes')))->render();
 
         $this->assertStringContainsString('Base HT après remise', $html);
         $this->assertStringContainsString('31/12/2026', $html);
         $this->assertStringContainsString('30 jours', $html);
         $this->assertStringContainsString('Merci pour votre confiance.', $html);
+        $this->assertStringContainsString('cent six mille deux cents francs CFA', $html);
     }
 
     public function test_invoice_creation_persists_calculated_amounts_and_lines(): void
