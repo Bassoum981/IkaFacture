@@ -20,7 +20,8 @@ class SeoController extends Controller
         $routes = [
             ['url' => route('home'), 'priority' => '1.0'],
             ['url' => route('facture.create'), 'priority' => '0.9'],
-            ['url' => route('login'), 'priority' => '0.5'],
+            ['url' => route('register'), 'priority' => '0.5'],
+            ['url' => route('login'), 'priority' => '0.4'],
             ['url' => route('legal.notice'), 'priority' => '0.3'],
         ];
 
