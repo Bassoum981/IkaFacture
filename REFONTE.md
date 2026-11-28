@@ -57,6 +57,18 @@ Objectif : sortir du look « généré par IA » (indigo, dégradés, cartes arr
   - mention « Arrêtée la présente facture à la somme de … » et tampon « PAYÉE LE … » ;
   - pied de page neutre (numéro + « Document généré avec IkaFacture »).
 
+### Couleur (ajoutée après la première version)
+
+- **Un seul accent, terracotta** : `#c2461d` en clair, `#ef8a5f` en sombre. Volontairement éloigné de l'indigo « IA ». Utilisé pour :
+  - le logo et le favicon ;
+  - les boutons principaux et le focus clavier ;
+  - le titre de l'accueil et la numérotation des étapes ;
+  - le total TTC de l'éditeur ;
+  - les onglets et les boutons de TVA sélectionnés.
+- **Couleurs de statut** : vert = payée, ambre = en attente, rouge = en retard. On les retrouve sur les badges et les indicateurs du tableau de bord.
+- Tout passe par des jetons de `resources/css/app.css` (`accent`, `success`, `warning`, `danger`). Changer l'accent ne demande de modifier que 2 valeurs, plus celles du favicon.
+- **L'aperçu A4 et le PDF restent en noir et blanc** : un document envoyé au client doit rester neutre et s'imprimer correctement.
+
 ## Logique métier
 
 - **Services** dans `app/Services/Facturation/` : le contrôleur ne fait plus que déléguer.

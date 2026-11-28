@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="t">
     <title id="t">IkaFacture</title>
-    <style>rect{fill:#111110}path{fill:#fff}@media (prefers-color-scheme:dark){rect{fill:#f2f2f0}path{fill:#111110}}</style>
+    <style>rect{fill:#c2461d}path{fill:#fff}@media (prefers-color-scheme:dark){rect{fill:#ef8a5f}path{fill:#1a0c06}}</style>
     <rect width="32" height="32" rx="7"/>
     <path d="M10 8h3v16h-3zM16 8h7v2.75h-4v3.6h3.6v2.7H19V24h-3z"/>
 </svg>

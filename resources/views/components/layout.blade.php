@@ -22,7 +22,7 @@
     {{ $head ?? '' }}
 </head>
 <body {{ $attributes->class('flex min-h-screen flex-col') }}>
-<a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-fg focus:px-3 focus:py-2 focus:text-inverse">Aller au contenu</a>
+<a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">Aller au contenu</a>
 
 <header class="border-b border-line">
     <div class="mx-auto flex h-14 {{ $width }} items-center justify-between gap-4 px-4 md:px-6">

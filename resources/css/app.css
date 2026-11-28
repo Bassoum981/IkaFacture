@@ -10,8 +10,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Jetons sémantiques : toute l'interface est monochrome.
- * Les seules couleurs non neutres sont réservées aux erreurs.
+ * Jetons sémantiques : base neutre, un seul accent (terracotta) pour l'action et l'identité,
+ * et trois couleurs de statut porteuses de sens (payée, en attente, en retard / erreur).
+ * Les documents (aperçu A4, PDF) restent volontairement en noir et blanc.
  */
 :root {
     color-scheme: light;
@@ -26,6 +27,14 @@
     --inverse: #ffffff;
     --danger: #b42318;
     --danger-soft: #fdf0ef;
+    --accent: #c2461d;
+    --accent-hover: #a63b17;
+    --accent-fg: #ffffff;
+    --accent-soft: #fbeee8;
+    --success: #1d7a46;
+    --success-soft: #eaf6ef;
+    --warning: #a35f00;
+    --warning-soft: #fdf4e3;
 }
 
 .dark {
@@ -41,6 +50,14 @@
     --inverse: #0b0b0b;
     --danger: #f97066;
     --danger-soft: #2a1513;
+    --accent: #ef8a5f;
+    --accent-hover: #f4a37f;
+    --accent-fg: #1a0c06;
+    --accent-soft: #2a1811;
+    --success: #5fd08f;
+    --success-soft: #12261a;
+    --warning: #f2b552;
+    --warning-soft: #2a2010;
 }
 
 @theme inline {
@@ -58,6 +75,14 @@
     --color-inverse: var(--inverse);
     --color-danger: var(--danger);
     --color-danger-soft: var(--danger-soft);
+    --color-accent: var(--accent);
+    --color-accent-hover: var(--accent-hover);
+    --color-accent-fg: var(--accent-fg);
+    --color-accent-soft: var(--accent-soft);
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
 }
 
 @layer base {
@@ -71,11 +96,11 @@
     }
 
     ::selection {
-        @apply bg-fg text-inverse;
+        @apply bg-accent text-accent-fg;
     }
 
     :focus-visible {
-        @apply outline-2 outline-offset-2 outline-fg;
+        @apply outline-2 outline-offset-2 outline-accent;
     }
 
     [x-cloak] {
@@ -97,7 +122,7 @@
     }
 
     .btn-primary {
-        @apply bg-fg text-inverse hover:bg-fg/85;
+        @apply bg-accent text-accent-fg hover:bg-accent-hover;
     }
 
     .btn-secondary {
@@ -117,7 +142,7 @@
     }
 
     .input {
-        @apply block w-full rounded-md border border-line bg-surface px-3 py-2 text-[15px] text-fg placeholder:text-fg-subtle transition-colors duration-150 hover:border-line-strong focus:border-fg focus:outline-none;
+        @apply block w-full rounded-md border border-line bg-surface px-3 py-2 text-[15px] text-fg placeholder:text-fg-subtle transition-colors duration-150 hover:border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/15 focus:outline-none;
     }
 
     .input[aria-invalid='true'] {
@@ -133,10 +158,22 @@
     }
 
     .link {
-        @apply underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-fg;
+        @apply underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent;
     }
 
     .badge {
         @apply inline-flex items-center gap-1.5 rounded-full border border-line px-2 py-0.5 text-xs font-medium text-fg-muted;
+    }
+
+    .badge-success {
+        @apply border-transparent bg-success-soft text-success;
+    }
+
+    .badge-warning {
+        @apply border-transparent bg-warning-soft text-warning;
+    }
+
+    .badge-danger {
+        @apply border-transparent bg-danger-soft text-danger;
     }
 }

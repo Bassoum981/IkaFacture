@@ -24,20 +24,20 @@
         @else
             <dl class="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
                 <div class="bg-surface p-5">
-                    <dt class="text-[13px] text-fg-muted">Facturé</dt>
+                    <dt class="flex items-center gap-2 text-[13px] text-fg-muted"><span class="size-2 rounded-full bg-accent" aria-hidden="true"></span>Facturé</dt>
                     <dd class="num mt-1 text-xl font-semibold tracking-tight">{{ $fcfa($stats['facture']) }} <span class="text-sm font-normal text-fg-subtle">FCFA</span></dd>
                 </div>
                 <div class="bg-surface p-5">
-                    <dt class="text-[13px] text-fg-muted">Encaissé</dt>
+                    <dt class="flex items-center gap-2 text-[13px] text-fg-muted"><span class="size-2 rounded-full bg-success" aria-hidden="true"></span>Encaissé</dt>
                     <dd class="num mt-1 text-xl font-semibold tracking-tight">{{ $fcfa($stats['encaisse']) }} <span class="text-sm font-normal text-fg-subtle">FCFA</span></dd>
                 </div>
                 <div class="bg-surface p-5">
-                    <dt class="text-[13px] text-fg-muted">Reste à encaisser</dt>
+                    <dt class="flex items-center gap-2 text-[13px] text-fg-muted"><span class="size-2 rounded-full bg-warning" aria-hidden="true"></span>Reste à encaisser</dt>
                     <dd class="num mt-1 text-xl font-semibold tracking-tight">{{ $fcfa($stats['en_attente']) }} <span class="text-sm font-normal text-fg-subtle">FCFA</span></dd>
                 </div>
                 <div class="bg-surface p-5">
-                    <dt class="text-[13px] text-fg-muted">En retard</dt>
-                    <dd class="num mt-1 text-xl font-semibold tracking-tight">{{ $stats['en_retard'] }} <span class="text-sm font-normal text-fg-subtle">{{ $stats['en_retard'] > 1 ? 'factures' : 'facture' }}</span></dd>
+                    <dt class="flex items-center gap-2 text-[13px] text-fg-muted"><span class="size-2 rounded-full bg-danger" aria-hidden="true"></span>En retard</dt>
+                    <dd @class(['num mt-1 text-xl font-semibold tracking-tight', 'text-danger' => $stats['en_retard'] > 0])>{{ $stats['en_retard'] }} <span class="text-sm font-normal text-fg-subtle">{{ $stats['en_retard'] > 1 ? 'factures' : 'facture' }}</span></dd>
                 </div>
             </dl>
 
@@ -83,11 +83,11 @@
                                 <td class="num whitespace-nowrap px-4 py-3 text-right">{{ $fcfa($facture->total_ttc) }}</td>
                                 <td class="px-4 py-3">
                                     @if($facture->statut->estPayee())
-                                        <span class="badge border-fg text-fg"><span class="size-1.5 rounded-full bg-fg"></span>Payée</span>
+                                        <span class="badge badge-success"><span class="size-1.5 rounded-full bg-success"></span>Payée</span>
                                     @elseif($retard)
-                                        <span class="badge border-danger/40 text-danger"><span class="size-1.5 rounded-full bg-danger"></span>En retard</span>
+                                        <span class="badge badge-danger"><span class="size-1.5 rounded-full bg-danger"></span>En retard</span>
                                     @else
-                                        <span class="badge"><span class="size-1.5 rounded-full border border-fg-subtle"></span>{{ $facture->statut->libelle() }}</span>
+                                        <span class="badge badge-warning"><span class="size-1.5 rounded-full bg-warning"></span>{{ $facture->statut->libelle() }}</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-2">

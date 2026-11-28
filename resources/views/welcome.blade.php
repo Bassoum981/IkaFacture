@@ -5,7 +5,7 @@
     <section class="mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-16 md:grid-cols-[1fr_minmax(0,25rem)] md:px-6 md:pt-24">
         <div class="max-w-xl">
             <h1 class="display text-[2.75rem] leading-[1.05] md:text-[4rem]">
-                Une facture propre,<br><em class="text-fg-muted">en deux minutes.</em>
+                Une facture propre,<br><em class="text-accent">en deux minutes.</em>
             </h1>
             <p class="mt-6 text-lg text-fg-muted">
                 Saisissez vos prestations, IkaFacture calcule la TVA, applique la remise, écrit le montant en lettres et vous rend un PDF prêt à envoyer. Pas de compte à créer pour commencer.
@@ -65,7 +65,7 @@
                     ['Vous envoyez', 'Le PDF part chez votre client. Avec un compte, vous gardez l’historique et suivez ce qui est payé.'],
                 ] as $i => [$titre, $texte])
                     <li class="bg-surface p-6">
-                        <p class="num text-[13px] text-fg-subtle">0{{ $i + 1 }}</p>
+                        <p class="display text-3xl text-accent">0{{ $i + 1 }}</p>
                         <h3 class="mt-3 font-medium">{{ $titre }}</h3>
                         <p class="mt-2 text-[15px] text-fg-muted">{{ $texte }}</p>
                     </li>
@@ -87,7 +87,7 @@
                     <details class="group py-4">
                         <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                             {{ $question }}
-                            <span class="text-fg-subtle transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                            <span class="text-lg text-accent transition-transform group-open:rotate-45" aria-hidden="true">+</span>
                         </summary>
                         <p class="mt-2 max-w-2xl text-fg-muted">{{ $reponse }}</p>
                     </details>

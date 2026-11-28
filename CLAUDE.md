@@ -43,7 +43,7 @@ Flux principaux :
 
 ## Front
 
-Blade + Alpine.js compilés par Vite (pas de CDN). Toutes les pages utilisent `<x-layout>` (`resources/views/components/layout.blade.php`). Système de design monochrome dans `resources/css/app.css` : jetons sémantiques (`bg-canvas`, `bg-surface`, `border-line`, `text-fg`, `text-fg-muted`, `text-danger`…) et classes `.btn .btn-primary|secondary|ghost`, `.input`, `.label`, `.field-error`, `.badge`, `.display` (titres en serif). Le thème sombre utilise la classe `.dark` sur `<html>` (système par défaut, choix mémorisé dans `localStorage`). L'éditeur est le composant `factureEditor` (`resources/js/facture-editor.js`) ; brouillon et émetteur sont persistés dans `localStorage`.
+Blade + Alpine.js compilés par Vite (pas de CDN). Toutes les pages utilisent `<x-layout>` (`resources/views/components/layout.blade.php`). Système de design dans `resources/css/app.css` : base neutre, un accent terracotta unique (`accent`, `accent-soft`, `accent-fg`) pour l'action et l'identité, et des couleurs de statut (`success` = payée, `warning` = en attente, `danger` = en retard/erreur). Classes : `.btn .btn-primary|secondary|ghost`, `.input`, `.label`, `.field-error`, `.badge .badge-success|warning|danger`, `.display` (titres en serif). L'aperçu A4 et le PDF restent en noir et blanc. Le thème sombre utilise la classe `.dark` sur `<html>` (système par défaut, choix mémorisé dans `localStorage`). L'éditeur est le composant `factureEditor` (`resources/js/facture-editor.js`) ; brouillon et émetteur sont persistés dans `localStorage`.
 
 ## Déploiement
 

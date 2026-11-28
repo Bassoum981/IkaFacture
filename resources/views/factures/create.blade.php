@@ -37,8 +37,8 @@
             </div>
 
             <div class="flex rounded-md border border-line p-0.5 lg:hidden" role="tablist" aria-label="Affichage">
-                <button type="button" role="tab" :aria-selected="onglet === 'edition'" @click="onglet = 'edition'" :class="onglet === 'edition' ? 'bg-fg text-inverse' : 'text-fg-muted'" class="rounded px-3 py-1 text-sm font-medium">Saisie</button>
-                <button type="button" role="tab" :aria-selected="onglet === 'apercu'" @click="onglet = 'apercu'" :class="onglet === 'apercu' ? 'bg-fg text-inverse' : 'text-fg-muted'" class="rounded px-3 py-1 text-sm font-medium">Aperçu</button>
+                <button type="button" role="tab" :aria-selected="onglet === 'edition'" @click="onglet = 'edition'" :class="onglet === 'edition' ? 'bg-accent text-accent-fg' : 'text-fg-muted'" class="rounded px-3 py-1 text-sm font-medium">Saisie</button>
+                <button type="button" role="tab" :aria-selected="onglet === 'apercu'" @click="onglet = 'apercu'" :class="onglet === 'apercu' ? 'bg-accent text-accent-fg' : 'text-fg-muted'" class="rounded px-3 py-1 text-sm font-medium">Aperçu</button>
             </div>
         </div>
 
@@ -166,7 +166,7 @@
                                 <input id="taux-tva" type="text" inputmode="decimal" x-model="tauxTva" @input="effacerErreur('tauxTva')" class="input num w-24" :aria-invalid="!!erreur('tauxTva')">
                                 <div class="flex gap-1" role="group" aria-label="Taux courants">
                                     <template x-for="taux in [0, 18]" :key="taux">
-                                        <button type="button" @click="tauxTva = taux" :class="Number(tauxTva) === taux ? 'border-fg text-fg' : 'border-line text-fg-muted'" class="btn btn-sm border num" x-text="`${taux} %`"></button>
+                                        <button type="button" @click="tauxTva = taux" :class="Number(tauxTva) === taux ? 'border-accent bg-accent-soft text-accent' : 'border-line text-fg-muted'" class="btn btn-sm border num" x-text="`${taux} %`"></button>
                                     </template>
                                 </div>
                             </div>
@@ -212,7 +212,7 @@
                     <div class="flex items-center justify-between gap-4">
                         <div>
                             <p class="text-[13px] text-fg-muted">Total TTC</p>
-                            <p class="num text-xl font-semibold tracking-tight" x-text="montant(totalTtc)"></p>
+                            <p class="num text-xl font-semibold tracking-tight" :class="totalTtc > 0 && 'text-accent'" x-text="montant(totalTtc)"></p>
                         </div>
                         <button type="submit" class="btn btn-primary px-5 py-2.5 text-[15px]" :disabled="etat === 'envoi'">
                             <svg x-show="etat === 'envoi'" x-cloak class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="2.5"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5"/></svg>
