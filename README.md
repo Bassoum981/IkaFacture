@@ -1,8 +1,8 @@
 # IkaFacture
 
-IkaFacture est une application Laravel de génération rapide de factures PDF. Elle permet de saisir un client, des prestations, une TVA, une remise, une échéance, des conditions de règlement et des notes, puis de télécharger une facture cohérente avec l'aperçu.
+IkaFacture est une application Laravel de génération de factures PDF en FCFA. On saisit ses coordonnées, celles du client et les prestations (quantités décimales acceptées), puis une TVA, une remise, une échéance, des conditions de règlement et des notes. L'aperçu se met à jour en direct et le PDF téléchargé lui est identique, montant en toutes lettres compris.
 
-Une facture peut être créée sans compte. Après le téléchargement, l'utilisateur peut créer un compte afin de rattacher cette facture à son espace personnel.
+Une facture peut être créée sans compte : le brouillon et les coordonnées de l'émetteur sont conservés dans le navigateur. Après le téléchargement, l'utilisateur peut créer un compte pour rattacher cette facture à son espace, où il suit les paiements (payée, en attente, en retard), filtre et duplique ses factures.
 
 ## Prérequis
 
@@ -40,13 +40,13 @@ php artisan serve
 
 Ouvrez ensuite `http://127.0.0.1:8000`. Remplissez le formulaire, ajoutez les lignes de prestation et téléchargez le PDF. Le numéro de facture suit le format `FAC-AAAA-NNNN` et est protégé contre les collisions concurrentes par une séquence annuelle et une contrainte unique.
 
-Après la création d’un compte, le tableau de bord `/tableau-de-bord` permet de consulter l’historique des factures et de régénérer le PDF d’une facture enregistrée.
+Le tableau de bord `/tableau-de-bord` affiche les montants facturés, encaissés et restant à encaisser. On peut y filtrer et rechercher ses factures, les marquer comme payées, les dupliquer et régénérer leur PDF. Un compte peut aussi être créé directement sur `/inscription`.
 
-La page d’accueil explique le service sur `/`. L’éditeur est disponible sur `/creer-facture`, avec un favicon IkaFacture (`IF`), des métadonnées SEO dynamiques, des balises Open Graph et une URL canonique. Les routes publiques sont exposées dans `/sitemap.xml`; `/robots.txt` autorise l’indexation en production et la bloque dans les autres environnements.
+La page d’accueil explique le service sur `/`. L’éditeur est disponible sur `/creer-facture`. Les pages ont des métadonnées SEO, des balises Open Graph et une URL canonique, et suivent le thème clair ou sombre du système, avec un choix manuel possible. Les routes publiques sont exposées dans `/sitemap.xml`; `/robots.txt` autorise l’indexation en production et la bloque dans les autres environnements.
 
 ## Déploiement Docker
 
-L’image Docker contient uniquement Laravel avec Apache et PHP. MySQL reste un service externe : renseignez son hôte, son port, sa base, son utilisateur et son mot de passe via les variables `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` et `DB_PASSWORD`.
+L’image Docker est construite en deux étapes : Node compile les assets Vite, puis l’image finale contient Laravel avec Apache et PHP. MySQL reste un service externe : renseignez son hôte, son port, sa base, son utilisateur et son mot de passe via les variables `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` et `DB_PASSWORD`.
 
 ```bash
 docker build -t ikafacture .
@@ -68,12 +68,22 @@ php artisan test
 vendor/bin/pint --dirty --format agent
 ```
 
-Les tests couvrent notamment la validation des données JSON, les calculs HT/TVA/remise, la création des lignes, le rattachement d'une facture invitée à un compte et la numérotation séquentielle.
+Les tests couvrent notamment :
+
+- la validation (dont le refus des logos SVG) ;
+- les calculs HT/remise/TVA au franc près ;
+- le montant en lettres ;
+- la numérotation séquentielle ;
+- le rattachement d'une facture invitée à un compte ;
+- le suivi des paiements, les filtres et l'isolation entre comptes ;
+- la limitation des tentatives de connexion.
 
 ## Structure utile
 
-- `app/Http/Controllers/FactureController.php` : validation, calculs, création et téléchargement.
-- `resources/views/factures/create.blade.php` : formulaire et aperçu interactif.
+- `app/Services/Facturation/` : calculs, numérotation, création et rendu PDF.
+- `app/Http/Requests/StoreFactureRequest.php` : validation de l’éditeur.
+- `resources/views/factures/create.blade.php` + `resources/js/facture-editor.js` : éditeur et aperçu interactif.
+- `resources/css/app.css` : système de design (jetons clair/sombre, composants).
 - `resources/views/factures/pdf.blade.php` : rendu PDF.
 - `database/migrations/` : schéma des factures, clients, lignes et séquences.
 - `tests/Feature/` : scénarios métier.
